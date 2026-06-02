@@ -1,0 +1,44 @@
+{% extends "portal/base.html" %}
+{% set current_section = none %}
+{% set current_item = none %}
+
+{% block title %}Início{% endblock %}
+
+{% block extra_head %}
+<style>
+.home-hero{margin-bottom:28px}
+.home-hero h1{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--azul)}
+.home-hero p{color:var(--cinza-txt);font-size:.9rem;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.card{
+  background:var(--branco);border-radius:var(--r);
+  border:1px solid var(--cinza-bd);padding:22px 18px;
+  cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;
+  display:flex;flex-direction:column;gap:8px;
+  text-decoration:none;color:inherit;
+}
+.card:hover{transform:translateY(-3px);box-shadow:var(--sombra-lg);border-color:var(--azul-claro)}
+.card .ci{font-size:1.9rem}
+.card .ct{font-size:.95rem;font-weight:600;color:var(--azul)}
+.card .cq{font-size:.75rem;color:var(--azul-claro);font-weight:500;margin-top:auto}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="home-hero">
+  <h1>Bem-vindo ao Portal 👋</h1>
+  <p>Selecione uma seção para ver as informações disponíveis.</p>
+</div>
+<div class="grid">
+  {% for s in sections %}
+  <a class="card" href="/s/{{ s.slug }}">
+    <div class="ci">{{ s.icon }}</div>
+    <div class="ct">{{ s.name }}</div>
+    <div class="cq">
+      {% set n = s.items|selectattr('active')|list|length %}
+      {{ n }} {{ 'item' if n == 1 else 'itens' }}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

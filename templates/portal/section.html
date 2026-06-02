@@ -1,0 +1,68 @@
+{% extends "portal/base.html" %}
+{% set current_section = section %}
+{% set current_item = none %}
+
+{% block title %}{{ section.name }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.bc{font-size:.78rem;color:var(--cinza-txt);margin-bottom:16px;display:flex;align-items:center;gap:6px}
+.bc a{color:var(--cinza-txt)}.bc a:hover{color:var(--azul-med)}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.sec-tit{font-family:'DM Serif Display',serif;font-size:1.7rem}
+.sec-sub{font-size:.85rem;color:var(--cinza-txt);margin-top:2px}
+.items-list{display:flex;flex-direction:column;gap:10px}
+.ic{
+  background:var(--branco);border-radius:var(--r);
+  border:1px solid var(--cinza-bd);padding:16px 20px;
+  display:flex;align-items:flex-start;gap:14px;
+  transition:box-shadow .15s;text-decoration:none;color:inherit;
+}
+.ic:hover{box-shadow:var(--sombra);border-color:var(--cinza-txt)}
+.ic-body{flex:1;min-width:0}
+.ic-tit{font-weight:600;font-size:.95rem;color:var(--azul);margin-bottom:4px}
+.ic-desc{font-size:.82rem;color:var(--cinza-txt);line-height:1.5}
+.ic-tag{display:inline-block;font-size:.68rem;font-weight:600;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+.t-link{background:#dbeafe;color:#1d4ed8}
+.t-iframe{background:#d1fae5;color:#065f46}
+.t-text{background:#fef3c7;color:#92400e}
+.t-image{background:#ede9fe;color:#5b21b6}
+.empty{text-align:center;padding:52px 20px;color:var(--cinza-txt)}
+.empty .big{font-size:2.8rem;margin-bottom:10px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bc">
+  <a href="/">🏠 Início</a> <span>›</span>
+  <span>{{ section.icon }} {{ section.name }}</span>
+</div>
+
+<div class="sec-hd">
+  <div>
+    <div class="sec-tit">{{ section.icon }} {{ section.name }}</div>
+    <div class="sec-sub">{{ items|length }} {{ 'item' if items|length == 1 else 'itens' }}</div>
+  </div>
+</div>
+
+{% if items %}
+<div class="items-list">
+  {% for it in items %}
+  <a class="ic" href="/i/{{ it.id }}">
+    <div class="ic-body">
+      <div class="ic-tit">
+        <span class="ic-tag t-{{ it.kind }}">{{ it.kind }}</span>{{ it.title }}
+      </div>
+      {% if it.description %}<div class="ic-desc">{{ it.description }}</div>{% endif %}
+    </div>
+    <div style="color:var(--cinza-txt);font-size:1.2rem;flex-shrink:0">›</div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <div class="big">📭</div>
+  <div>Nenhum item nesta seção.</div>
+</div>
+{% endif %}
+{% endblock %}

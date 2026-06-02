@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% set active = "sections" %}
+{% block title %}Seções{% endblock %}
+{% block page_title %}Seções{% endblock %}
+{% block top_actions %}<a class="abtn" href="/admin/sections/new">＋ Nova Seção</a>{% endblock %}
+
+{% block content %}
+<div class="acard">
+  <div class="acard-hd">Todas as Seções</div>
+  <table class="atable">
+    <thead><tr>
+      <th>Ícone</th><th>Nome</th><th>Slug</th><th>Ordem</th><th>Itens</th><th>Status</th><th>Ações</th>
+    </tr></thead>
+    <tbody>
+    {% for s in sections %}
+    <tr>
+      <td style="font-size:1.3rem">{{ s.icon }}</td>
+      <td><strong>{{ s.name }}</strong></td>
+      <td><code style="font-size:.77rem;background:#f1f5f9;padding:2px 6px;border-radius:4px">{{ s.slug }}</code></td>
+      <td>{{ s.order }}</td>
+      <td>{{ s.items|length }}</td>
+      <td>
+        {% if s.active %}<span class="badge b-on">Ativo</span>
+        {% else %}<span class="badge b-off">Inativo</span>{% endif %}
+      </td>
+      <td>
+        <a class="abtn sec" href="/admin/items?section_id={{ s.id }}" style="margin-right:4px">Itens</a>
+        <a class="abtn" href="/admin/sections/{{ s.id }}/edit" style="margin-right:4px">Editar</a>
+        <button class="abtn dan" onclick="confirmDel({{ s.id }},'{{ s.name }}')">Excluir</button>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Confirm modal -->
+<div class="cov" id="cov" style="display:none">
+  <div class="cbox">
+    <h3>Confirmar exclusão</h3>
+    <p id="cmsg"></p>
+    <div class="cbox-btns">
+      <button class="abtn sec" onclick="document.getElementById('cov').style.display='none'">Cancelar</button>
+      <form id="cform" method="post">
+        <button class="abtn dan" type="submit">Excluir</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDel(id, name){
+  document.getElementById('cmsg').textContent = `Excluir a seção "${name}" e todos os seus itens?`;
+  document.getElementById('cform').action = `/admin/sections/${id}/delete`;
+  document.getElementById('cov').style.display = 'flex';
+}
+</script>
+{% endblock %}

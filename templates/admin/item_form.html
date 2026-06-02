@@ -1,0 +1,147 @@
+{% extends "admin/base.html" %}
+{% set active = "items" %}
+{% block title %}{{ 'Editar Item' if item else 'Novo Item' }}{% endblock %}
+{% block page_title %}{{ 'Editar Item' if item else 'Novo Item' }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.kind-selector{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.kind-opt{
+  display:flex;align-items:center;gap:8px;
+  border:2px solid var(--bd);border-radius:var(--r);
+  padding:10px 16px;cursor:pointer;transition:all .15s;
+  flex:1;min-width:130px;
+}
+.kind-opt:hover{border-color:var(--azul-cl)}
+.kind-opt.sel{border-color:var(--azul-med);background:#eef3fb}
+.kind-opt input{display:none}
+.kind-opt .ki{font-size:1.2rem}
+.kind-opt .kt{font-size:.83rem;font-weight:500}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="aform">
+  {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+  <div class="acard">
+    <div class="acard-hd">{{ 'Editar' if item else 'Novo' }} Item</div>
+    <div style="padding:20px">
+      <form method="post"
+            action="{{ '/admin/items/' + item.id|string + '/edit' if item else '/admin/items/new' }}"
+            enctype="multipart/form-data">
+
+        <div class="frow">
+          <div class="fg" style="grid-column:1/-1">
+            <label>Título *</label>
+            <input type="text" name="title" value="{{ item.title if item else '' }}" placeholder="Ex: Allianz" required>
+          </div>
+        </div>
+
+        <div class="frow">
+          <div class="fg">
+            <label>Seção *</label>
+            <select name="section_id">
+              {% for s in sections %}
+              <option value="{{ s.id }}"
+                {% if item and item.section_id == s.id %}selected
+                {% elif not item and preselect_section == s.id %}selected{% endif %}>
+                {{ s.icon }} {{ s.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fg">
+            <label>Ordem</label>
+            <input type="number" name="order" value="{{ item.order if item else 99 }}" min="0">
+            <div class="hint">Menor número aparece primeiro.</div>
+          </div>
+        </div>
+
+        <!-- KIND SELECTOR -->
+        <div class="fg">
+          <label>Tipo de Conteúdo *</label>
+          <div class="kind-selector" id="ks">
+            {% for k, ki, kt in [('link','🔗','Link / AppSheet / Google'), ('iframe','📺','Embed / iFrame'), ('text','📝','Texto'), ('image','🖼','Imagem')] %}
+            <label class="kind-opt {% if item and item.kind == k %}sel{% elif not item and k == 'link' %}sel{% endif %}"
+                   onclick="selectKind('{{ k }}')">
+              <input type="radio" name="kind" value="{{ k }}"
+                     {% if item and item.kind == k %}checked
+                     {% elif not item and k == 'link' %}checked{% endif %}>
+              <span class="ki">{{ ki }}</span>
+              <span class="kt">{{ kt }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- URL field (link, iframe, image-url) -->
+        <div class="fg" id="f-url"
+             style="{{ 'display:none' if item and item.kind == 'text' else '' }}">
+          <label>URL / Link</label>
+          <input type="url" name="url" id="url-input"
+                 value="{{ item.url if item else '' }}"
+                 placeholder="https://www.appsheet.com/start/...">
+          <div class="hint">Cole a URL completa do AppSheet, Google Sheets, ou qualquer link.</div>
+        </div>
+
+        <!-- Description -->
+        <div class="fg">
+          <label>Descrição (opcional)</label>
+          <input type="text" name="description"
+                 value="{{ item.description if item else '' }}"
+                 placeholder="Breve descrição para os atendentes">
+        </div>
+
+        <!-- Text content -->
+        <div class="fg" id="f-content"
+             style="{{ '' if item and item.kind == 'text' else 'display:none' }}">
+          <label>Conteúdo (texto)</label>
+          <textarea name="content" rows="8" placeholder="Digite o conteúdo aqui...">{{ item.content if item else '' }}</textarea>
+        </div>
+
+        <!-- Image upload -->
+        <div class="fg" id="f-img"
+             style="{{ '' if item and item.kind == 'image' else 'display:none' }}">
+          <label>Upload de Imagem</label>
+          <input type="file" name="image" accept="image/*">
+          {% if item and item.image_path %}
+          <div style="margin-top:8px">
+            <img src="{{ item.image_path }}" style="max-height:80px;border-radius:6px">
+            <span style="font-size:.75rem;color:var(--txt);margin-left:8px">Imagem atual</span>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if item %}
+        <div class="fg">
+          <label>Status</label>
+          <select name="active">
+            <option value="on" {{ 'selected' if item.active else '' }}>✅ Ativo</option>
+            <option value="off" {{ '' if item.active else 'selected' }}>❌ Inativo</option>
+          </select>
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+          <button class="abtn" type="submit">✔ Salvar Item</button>
+          <a class="abtn sec" href="/admin/items{% if item %}?section_id={{ item.section_id }}{% endif %}">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function selectKind(k){
+  document.querySelectorAll('.kind-opt').forEach(el=>el.classList.remove('sel'));
+  event.currentTarget.classList.add('sel');
+  document.querySelector(`input[value="${k}"]`).checked = true;
+
+  document.getElementById('f-url').style.display     = k !== 'text' ? '' : 'none';
+  document.getElementById('f-content').style.display = k === 'text' ? '' : 'none';
+  document.getElementById('f-img').style.display     = k === 'image' ? '' : 'none';
+}
+</script>
+{% endblock %}

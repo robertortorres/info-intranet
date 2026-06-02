@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% set active = "sections" %}
+{% block title %}{{ 'Editar Seção' if section else 'Nova Seção' }}{% endblock %}
+{% block page_title %}{{ 'Editar Seção' if section else 'Nova Seção' }}{% endblock %}
+
+{% block content %}
+<div class="aform">
+  {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+  <div class="acard">
+    <div class="acard-hd">{{ 'Editar' if section else 'Nova' }} Seção</div>
+    <div style="padding:20px">
+      <form method="post" action="{{ '/admin/sections/' + section.id|string + '/edit' if section else '/admin/sections/new' }}">
+        <div class="frow">
+          <div class="fg">
+            <label>Nome *</label>
+            <input type="text" name="name" value="{{ section.name if section else '' }}" placeholder="Ex: Convênios" required>
+          </div>
+          <div class="fg">
+            <label>Ícone (emoji)</label>
+            <input type="text" name="icon" value="{{ section.icon if section else '📁' }}" maxlength="6" placeholder="📁">
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fg">
+            <label>Ordem de exibição</label>
+            <input type="number" name="order" value="{{ section.order if section else 99 }}" min="1" max="999">
+            <div class="hint">Menor número aparece primeiro no menu.</div>
+          </div>
+          {% if section %}
+          <div class="fg">
+            <label>Status</label>
+            <select name="active">
+              <option value="on" {{ 'selected' if section.active else '' }}>✅ Ativo</option>
+              <option value="off" {{ '' if section.active else 'selected' }}>❌ Inativo</option>
+            </select>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="form-actions">
+          <button class="abtn" type="submit">✔ Salvar Seção</button>
+          <a class="abtn sec" href="/admin/sections">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Admin{% endblock %} – Medsel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#1a3a5c;--azul-med:#2563a8;--azul-cl:#3b82c4;
+  --ciano:#0ea5d4;--verde:#10b981;--perigo:#ef4444;--amarelo:#f59e0b;
+  --cinza:#f0f4f8;--bd:#dbe4ef;--txt:#64748b;--branco:#fff;
+  --r:8px;--s:0 2px 12px rgba(26,58,92,.10);--sl:0 8px 32px rgba(26,58,92,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cinza);color:var(--azul);display:flex;min-height:100vh}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit}
+
+/* ── SIDEBAR ── */
+#asb{
+  width:220px;flex-shrink:0;
+  background:var(--azul);color:#fff;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.asb-logo{
+  padding:20px 18px 16px;
+  font-family:'DM Serif Display',serif;font-size:1.1rem;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;gap:8px;
+}
+.asb-logo span{color:var(--ciano)}
+.asb-user{
+  padding:12px 18px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  font-size:.78rem;opacity:.7;
+}
+.asb-lbl{
+  padding:16px 18px 6px;
+  font-size:.68rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;opacity:.5;
+}
+.asb-a{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 18px;font-size:.855rem;
+  color:rgba(255,255,255,.8);transition:background .15s,color .15s;
+}
+.asb-a:hover{background:rgba(255,255,255,.1);color:#fff}
+.asb-a.on{background:rgba(255,255,255,.15);color:#fff;border-right:3px solid var(--ciano)}
+.asb-a .ic{font-size:1rem;width:22px;text-align:center}
+.asb-foot{margin-top:auto;padding:16px 18px;border-top:1px solid rgba(255,255,255,.1)}
+.asb-foot a{font-size:.8rem;color:rgba(255,255,255,.6)}
+.asb-foot a:hover{color:#fff}
+
+/* ── MAIN ── */
+#amain{flex:1;display:flex;flex-direction:column;min-width:0}
+#atop{
+  background:var(--branco);border-bottom:1px solid var(--bd);
+  padding:0 28px;height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+#atop h1{font-size:1.1rem;font-weight:600;color:var(--azul)}
+#atop .right{display:flex;align-items:center;gap:10px}
+.abtn{
+  background:var(--azul-med);color:#fff;border:none;
+  border-radius:var(--r);padding:8px 16px;font-size:.83rem;font-weight:500;
+  display:inline-flex;align-items:center;gap:5px;transition:background .2s;
+}
+.abtn:hover{background:var(--azul)}
+.abtn.sec{background:#f1f5f9;color:var(--azul)}
+.abtn.sec:hover{background:#e2e8f0}
+.abtn.dan{background:var(--perigo)}
+.abtn.dan:hover{background:#dc2626}
+#acontent{padding:24px 28px;flex:1}
+
+/* ── CARDS ── */
+.acard{background:var(--branco);border-radius:var(--r);border:1px solid var(--bd);overflow:hidden;margin-bottom:20px}
+.acard-hd{padding:14px 20px;border-bottom:1px solid var(--bd);font-weight:600;font-size:.9rem;display:flex;align-items:center;justify-content:space-between}
+
+/* ── TABLE ── */
+.atable{width:100%;border-collapse:collapse;font-size:.855rem}
+.atable th{padding:11px 16px;text-align:left;background:var(--cinza);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--txt)}
+.atable td{padding:11px 16px;border-top:1px solid var(--bd);vertical-align:middle}
+.atable tr:hover td{background:#fafcff}
+
+/* ── FORM ── */
+.aform{max-width:700px}
+.fg{margin-bottom:18px}
+.fg label{display:block;font-size:.82rem;font-weight:600;color:var(--azul);margin-bottom:6px}
+.fg input,.fg select,.fg textarea{
+  width:100%;border:1.5px solid var(--bd);border-radius:var(--r);
+  padding:10px 14px;font-size:.88rem;font-family:inherit;
+  color:var(--azul);outline:none;transition:border-color .15s;background:#fafcff;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--azul-cl)}
+.fg textarea{min-height:110px;resize:vertical}
+.fg .hint{font-size:.75rem;color:var(--txt);margin-top:4px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.form-actions{display:flex;gap:10px;padding-top:10px;border-top:1px solid var(--bd);margin-top:8px}
+
+/* ── BADGES ── */
+.badge{display:inline-block;font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+.b-admin{background:#dbeafe;color:#1d4ed8}
+.b-editor{background:#d1fae5;color:#065f46}
+.b-viewer{background:#f1f5f9;color:#475569}
+.b-link{background:#dbeafe;color:#1d4ed8}
+.b-iframe{background:#d1fae5;color:#065f46}
+.b-text{background:#fef3c7;color:#92400e}
+.b-image{background:#ede9fe;color:#5b21b6}
+.b-on{background:#dcfce7;color:#166534}
+.b-off{background:#fee2e2;color:#991b1b}
+
+/* ── STAT CARDS ── */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat{background:var(--branco);border-radius:var(--r);border:1px solid var(--bd);padding:20px}
+.stat .sv{font-size:2rem;font-weight:700;color:var(--azul-med)}
+.stat .sl{font-size:.8rem;color:var(--txt);margin-top:4px}
+.stat .si{font-size:1.4rem;float:right;opacity:.4}
+
+/* ── ALERT ── */
+.alert{padding:12px 16px;border-radius:var(--r);font-size:.85rem;margin-bottom:16px}
+.alert.err{background:#fef2f2;color:var(--perigo);border:1px solid #fecaca}
+.alert.ok{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+
+/* ── CONFIRM MODAL ── */
+.cov{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:500;display:flex;align-items:center;justify-content:center}
+.cbox{background:#fff;border-radius:12px;padding:30px;max-width:380px;width:100%;text-align:center;box-shadow:var(--sl)}
+.cbox h3{margin-bottom:8px;color:var(--azul)}
+.cbox p{font-size:.85rem;color:var(--txt);margin-bottom:22px}
+.cbox-btns{display:flex;gap:10px;justify-content:center}
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- SIDEBAR ADMIN -->
+<div id="asb">
+  <div class="asb-logo">⚙ <span>Medsel</span> Admin</div>
+  <div class="asb-user">{{ user.name }} · {{ user.role }}</div>
+
+  <div class="asb-lbl">Conteúdo</div>
+  <a class="asb-a {% if active == 'dashboard' %}on{% endif %}" href="/admin/dashboard">
+    <span class="ic">📊</span> Dashboard
+  </a>
+  <a class="asb-a {% if active == 'sections' %}on{% endif %}" href="/admin/sections">
+    <span class="ic">📂</span> Seções
+  </a>
+  <a class="asb-a {% if active == 'items' %}on{% endif %}" href="/admin/items">
+    <span class="ic">📄</span> Itens
+  </a>
+
+  {% if user.role == 'admin' %}
+  <div class="asb-lbl">Sistema</div>
+  <a class="asb-a {% if active == 'users' %}on{% endif %}" href="/admin/users">
+    <span class="ic">👥</span> Usuários
+  </a>
+  {% endif %}
+
+  <div class="asb-foot">
+    <a href="/" target="_blank">← Ver Portal</a>
+    &nbsp;&nbsp;
+    <a href="/admin/logout">Sair</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="amain">
+  <div id="atop">
+    <h1>{% block page_title %}{% endblock %}</h1>
+    <div class="right">{% block top_actions %}{% endblock %}</div>
+  </div>
+  <div id="acontent">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

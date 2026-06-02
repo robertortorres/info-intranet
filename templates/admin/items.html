@@ -1,0 +1,91 @@
+{% extends "admin/base.html" %}
+{% set active = "items" %}
+{% block title %}Itens{% endblock %}
+{% block page_title %}
+  {% if cur_section %}Itens – {{ cur_section.name }}{% else %}Todos os Itens{% endif %}
+{% endblock %}
+{% block top_actions %}
+  <a class="abtn" href="/admin/items/new{% if cur_section %}?section_id={{ cur_section.id }}{% endif %}">＋ Novo Item</a>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-bar select{border:1.5px solid var(--bd);border-radius:var(--r);padding:8px 12px;font-size:.83rem;font-family:inherit;outline:none;color:var(--azul);background:#fafcff}
+.filter-bar input{border:1.5px solid var(--bd);border-radius:var(--r);padding:8px 12px;font-size:.83rem;font-family:inherit;outline:none;color:var(--azul);background:#fafcff;width:220px}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--azul-cl)}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+  <form method="get" action="/admin/items" style="display:flex;gap:8px;flex-wrap:wrap">
+    <select name="section_id" onchange="this.form.submit()">
+      <option value="">Todas as seções</option>
+      {% for s in sections %}
+      <option value="{{ s.id }}" {% if cur_section and cur_section.id == s.id %}selected{% endif %}>{{ s.icon }} {{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <input type="text" placeholder="🔍 Filtrar itens..." oninput="filterTable(this.value)" />
+</div>
+
+<div class="acard">
+  <table class="atable" id="itbl">
+    <thead><tr>
+      <th>Título</th><th>Seção</th><th>Tipo</th><th>Ordem</th><th>Status</th><th>Ações</th>
+    </tr></thead>
+    <tbody>
+    {% for it in items %}
+    <tr data-name="{{ it.title|lower }}">
+      <td>
+        <strong>{{ it.title }}</strong>
+        {% if it.description %}<br><span style="font-size:.75rem;color:var(--txt)">{{ it.description[:60] }}{% if it.description|length > 60 %}…{% endif %}</span>{% endif %}
+      </td>
+      <td>{{ it.section.icon }} {{ it.section.name }}</td>
+      <td><span class="badge b-{{ it.kind }}">{{ it.kind }}</span></td>
+      <td>{{ it.order }}</td>
+      <td>
+        {% if it.active %}<span class="badge b-on">Ativo</span>
+        {% else %}<span class="badge b-off">Inativo</span>{% endif %}
+      </td>
+      <td>
+        <a class="abtn sec" href="/i/{{ it.id }}" target="_blank" style="margin-right:4px">Ver</a>
+        <a class="abtn" href="/admin/items/{{ it.id }}/edit" style="margin-right:4px">Editar</a>
+        <button class="abtn dan" onclick="confirmDel({{ it.id }},'{{ it.title|replace("'","") }}',{{ it.section_id }})">Excluir</button>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="cov" id="cov" style="display:none">
+  <div class="cbox">
+    <h3>Confirmar exclusão</h3>
+    <p id="cmsg"></p>
+    <div class="cbox-btns">
+      <button class="abtn sec" onclick="document.getElementById('cov').style.display='none'">Cancelar</button>
+      <form id="cform" method="post">
+        <button class="abtn dan" type="submit">Excluir</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDel(id, title, sid){
+  document.getElementById('cmsg').textContent = `Excluir o item "${title}"?`;
+  document.getElementById('cform').action = `/admin/items/${id}/delete`;
+  document.getElementById('cov').style.display = 'flex';
+}
+function filterTable(v){
+  v = v.toLowerCase();
+  document.querySelectorAll('#itbl tbody tr').forEach(r=>{
+    r.style.display = r.dataset.name.includes(v) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}
